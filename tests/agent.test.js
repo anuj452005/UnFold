@@ -29,8 +29,9 @@ test("buildState crops a file and maps original line numbers onto the snippet", 
   assert.equal(state.language, "typescript");
   assert.deepEqual(state.marks, { 2: "focus", 3: "add", 1: "del" });
   assert.deepEqual(state.notes, { 2: "never ship keys" });
-  assert.equal(state.theme, "ink", "theme follows the stock by default");
-  assert.equal(buildState({ code: FILE, stock: "ink" }).theme, "night");
+  assert.equal(state.stock, "ink", "Ink is the default stock");
+  assert.equal(state.theme, "night", "theme follows the stock by default");
+  assert.equal(buildState({ code: FILE, stock: "paper" }).theme, "ink");
   assert.throws(() => buildState({ code: FILE, lines: "18-22", focus: "40" }), /outside the snippet \(lines 18–22\)/);
   assert.throws(() => buildState({ code: FILE, stock: "neon" }), /Unknown stock "neon"/);
   assert.throws(() => buildState({}), /No code/);

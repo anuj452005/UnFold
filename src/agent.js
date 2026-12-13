@@ -3,7 +3,7 @@ import { isPng, readText } from "./png.js";
 import { altText as describe } from "./describe.js";
 import { prepare } from "./render.js";
 import { countSecrets, redactCode } from "./secrets.js";
-import { encodeShare, parsePrintPayload, PRINT_KEYWORD, sanitizeState } from "./state.js";
+import { DEFAULT_STATE, encodeShare, parsePrintPayload, PRINT_KEYWORD, sanitizeState } from "./state.js";
 import { extractSvgPayload, renderSvg } from "./svg.js";
 import { FORMATS, FRAMES, MARGINS, STOCKS, THEMES } from "./themes.js";
 
@@ -82,7 +82,7 @@ export function buildState(options) {
   for (const [key, allowed] of Object.entries(STYLE_OPTIONS)) {
     if (options[key] !== undefined && !allowed.includes(options[key])) throw new Error(`Unknown ${key} "${options[key]}". Choose one of: ${allowed.join(", ")}.`);
   }
-  const stock = options.stock || "paper";
+  const stock = options.stock || DEFAULT_STATE.stock;
   const title = options.title ?? (options.path ? basename(options.path) : "snippet");
   const language = options.language || (options.path && languageFromFilename(options.path)) || "auto";
   return sanitizeState({

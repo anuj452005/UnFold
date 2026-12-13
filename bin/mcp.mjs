@@ -21,7 +21,7 @@ const SNIPPET_SCHEMA = {
     },
     title: { type: "string", description: "Tab title. Defaults to the file name." },
     language: { type: "string", description: "Language id like tsx, python, go, rust, sql. Defaults to the file extension." },
-    stock: { type: "string", enum: STYLE_OPTIONS.stock, description: "Background. paper (default), riso, blueprint, ink (dark), clear (transparent)." },
+    stock: { type: "string", enum: STYLE_OPTIONS.stock, description: "Background. ink (default, dark), paper, riso, blueprint, clear (transparent)." },
     theme: { type: "string", enum: STYLE_OPTIONS.theme, description: "Syntax colors. Defaults to the stock's pairing." },
     frame: { type: "string", enum: STYLE_OPTIONS.frame },
     format: { type: "string", enum: STYLE_OPTIONS.format, description: "auto fits the code; og = 1200×630 link card; square/portrait for social." },

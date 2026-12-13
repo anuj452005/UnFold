@@ -36,10 +36,10 @@ npx -y github:anuj452005/UnFold read <image.png|image.svg>
    - Link preview / blog header: `format: "og"`.
    - README / docs / PR: default `auto` and the SVG file.
 8. **Pick a look:**
-   - `paper` (default, warm editorial)
+   - `ink` (default, dark)
+   - `paper` (warm editorial)
    - `riso` (playful pink)
    - `blueprint` (technical)
-   - `ink` (dark mode)
    - `clear` (transparent)
 
 ## After rendering
