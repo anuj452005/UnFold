@@ -15,8 +15,8 @@ export function definitions(code) {
 }
 
 /** Turns zero-based line indexes into a human list such as "lines 2–4 and 9". */
-export function describeLines(indexes) {
-  const sorted = [...new Set(indexes)].sort((a, b) => a - b).map((i) => i + 1);
+export function describeLines(indexes, firstLine = 1) {
+  const sorted = [...new Set(indexes)].sort((a, b) => a - b).map((i) => i + firstLine);
   if (!sorted.length) return "";
   const ranges = [];
   for (const line of sorted) {
@@ -45,15 +45,15 @@ export function altText(state, { languageLabel, secretCount = 0 }) {
   if (names.length) parts.push(`Defines ${listNames(names)}.`);
   const byMark = (type) => Object.entries(state.marks).filter(([, mark]) => mark === type).map(([line]) => Number(line));
   const focus = byMark("focus");
-  if (focus.length) parts.push(`Highlights ${describeLines(focus)}.`);
+  if (focus.length) parts.push(`Highlights ${describeLines(focus, state.startLine)}.`);
   const added = byMark("add");
   const removed = byMark("del");
   if (added.length || removed.length) {
-    const diff = [added.length && `${describeLines(added)} as added`, removed.length && `${describeLines(removed)} as removed`].filter(Boolean);
+    const diff = [added.length && `${describeLines(added, state.startLine)} as added`, removed.length && `${describeLines(removed, state.startLine)} as removed`].filter(Boolean);
     parts.push(`Marks ${diff.join(" and ")}.`);
   }
   const notes = Object.entries(state.notes).sort(([a], [b]) => a - b);
-  for (const [line, note] of notes) parts.push(`Note on line ${Number(line) + 1}: “${note.trim()}”.`);
+  for (const [line, note] of notes) parts.push(`Note on line ${Number(line) + state.startLine}: “${note.trim()}”.`);
   if (state.redact && secretCount) parts.push(`${secretCount} ${secretCount === 1 ? "secret is" : "secrets are"} redacted.`);
   parts.push("The source code is embedded in the image file.");
   return parts.join(" ");

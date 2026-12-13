@@ -3,6 +3,7 @@ import { LANGUAGES, languageFromFilename } from "./highlight.js";
 import { embedText, isPng, readText } from "./png.js";
 import { FONT_FACES, renderToCanvas, resolveLanguage } from "./render.js";
 import { countSecrets, redactCode } from "./secrets.js";
+import { extractSvgPayload } from "./svg.js";
 import {
   DEFAULT_STATE, PRINT_KEYWORD, decodeShare, encodeShare, parsePrintPayload, printPayload, sanitizeState, shiftAnnotations,
 } from "./state.js";
@@ -184,8 +185,9 @@ function renderGutter() {
   for (let i = 0; i < count; i += 1) {
     const mark = state.marks[i];
     const classes = [state.notes[i] ? "has-note" : "", popoverLine === i ? "is-active" : ""].filter(Boolean).join(" ");
-    const label = `Line ${i + 1}${mark ? `, ${{ focus: "spotlit", add: "added", del: "removed" }[mark]}` : ""}${state.notes[i] ? ", has note" : ""}`;
-    rows.push(`<button type="button" data-line="${i}"${mark ? ` data-mark="${mark}"` : ""}${classes ? ` class="${classes}"` : ""} aria-label="${label}">${i + 1}</button>`);
+    const number = state.startLine + i;
+    const label = `Line ${number}${mark ? `, ${{ focus: "spotlit", add: "added", del: "removed" }[mark]}` : ""}${state.notes[i] ? ", has note" : ""}`;
+    rows.push(`<button type="button" data-line="${i}"${mark ? ` data-mark="${mark}"` : ""}${classes ? ` class="${classes}"` : ""} aria-label="${label}">${number}</button>`);
   }
   el.gutter.innerHTML = `<div class="gutter-inner">${rows.join("")}</div>`;
   syncGutterScroll();
@@ -214,7 +216,7 @@ function setCode(code, extra = {}) {
 
 function openPopover(line, anchor) {
   popoverLine = line;
-  el.popoverTitle.textContent = `Line ${line + 1}`;
+  el.popoverTitle.textContent = `Line ${state.startLine + line}`;
   el.noteInput.value = state.notes[line] || "";
   syncPopover();
   el.popover.hidden = false;
@@ -335,12 +337,17 @@ function loadState(next, message) {
 
 async function handleFile(file) {
   if (!file) return;
-  const isImage = file.type.startsWith("image/") || /\.(png|jpe?g|webp|gif)$/i.test(file.name);
+  const isSvg = file.type === "image/svg+xml" || /\.svg$/i.test(file.name);
+  const isImage = isSvg || file.type.startsWith("image/") || /\.(png|jpe?g|webp|gif)$/i.test(file.name);
   if (isImage) {
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    const restored = isPng(bytes) ? parsePrintPayload(readText(bytes, PRINT_KEYWORD) || "") : null;
+    let restored = null;
+    if (isSvg) restored = parsePrintPayload(extractSvgPayload(await file.text()) || "");
+    else {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      restored = isPng(bytes) ? parsePrintPayload(readText(bytes, PRINT_KEYWORD) || "") : null;
+    }
     if (!restored) {
-      toast("No code folded inside this image. Only PNGs downloaded from Unfold carry their source.");
+      toast("No code folded inside this image. Only PNGs and SVGs made by Unfold carry their source.");
       return;
     }
     const lines = restored.code.split("\n").length;
@@ -353,7 +360,7 @@ async function handleFile(file) {
   }
   const code = (await file.text()).replace(/\r\n?/g, "\n").replace(/\n+$/, "");
   closePopover();
-  setCode(code, { title: file.name, language: languageFromFilename(file.name) || "auto", marks: {}, notes: {} });
+  setCode(code, { title: file.name, language: languageFromFilename(file.name) || "auto", marks: {}, notes: {}, startLine: 1 });
   toast(`Opened ${file.name}.`);
 }
 
@@ -422,7 +429,7 @@ function bindEvents() {
 
   $("#clear-code").addEventListener("click", () => {
     closePopover();
-    setCode("", { marks: {}, notes: {} });
+    setCode("", { marks: {}, notes: {}, startLine: 1 });
     el.code.focus();
   });
   $("#shuffle").addEventListener("click", () => {
@@ -482,11 +489,11 @@ function bindEvents() {
 }
 
 async function initialState() {
-  const match = location.hash.match(/^#p=(.+)$/);
+  const match = location.hash.match(/^#p=([\w-]+)(&dl)?$/);
   if (match) {
     const shared = await decodeShare(match[1]);
     history.replaceState(null, "", location.pathname + location.search);
-    if (shared) return { state: shared, message: `Opened shared snippet ${shared.title || ""}`.trim() };
+    if (shared) return { state: shared, download: Boolean(match[2]), message: `Opened shared snippet ${shared.title || ""}`.trim() };
     return { state: null, message: "That share link is damaged, so we opened your last snippet." };
   }
   try {
@@ -512,7 +519,8 @@ async function boot() {
   await Promise.allSettled(FONT_FACES.map((face) => document.fonts.load(face)));
   render();
   document.fonts.addEventListener?.("loadingdone", scheduleRender);
-  if (initial.message) toast(initial.message);
+  if (initial.download) await download();
+  else if (initial.message) toast(initial.message);
 }
 
 boot();

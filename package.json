@@ -1,14 +1,22 @@
 {
   "name": "unfold",
-  "version": "1.0.0",
-  "private": true,
-  "description": "Code images that keep their code.",
+  "version": "1.1.0",
+  "description": "Code images that keep their code. Web studio, CLI and MCP server for AI agents.",
   "type": "module",
+  "license": "MIT",
+  "repository": "github:anuj452005/UnFold",
+  "bin": {
+    "unfold": "bin/unfold.mjs"
+  },
+  "files": ["bin", "src"],
   "scripts": {
     "dev": "python3 -m http.server 4173",
     "test": "node --test tests/"
   },
   "engines": {
     "node": ">=20"
+  },
+  "unfold": {
+    "appUrl": ""
   }
 }

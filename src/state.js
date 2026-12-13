@@ -33,6 +33,7 @@ export const DEFAULT_STATE = Object.freeze({
   showSignature: true,
   signature: "@yourhandle",
   scale: 2,
+  startLine: 1,
   marks: { 7: "focus", 8: "focus" },
   notes: { 7: "refills by elapsed time — no timers" },
 });
@@ -72,6 +73,7 @@ export function sanitizeState(input) {
     showSignature: bool(src.showSignature, DEFAULT_STATE.showSignature),
     signature: text(src.signature, DEFAULT_STATE.signature, 40),
     scale: [1, 2, 3].includes(src.scale) ? src.scale : DEFAULT_STATE.scale,
+    startLine: Number.isInteger(src.startLine) && src.startLine >= 1 && src.startLine <= 1_000_000 ? src.startLine : 1,
     marks: lineMap(src.marks, (mark) => MARK_TYPES.includes(mark), lineCount),
     notes: lineMap(src.notes, (note) => typeof note === "string" && note.trim().length > 0, lineCount),
   };

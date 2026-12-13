@@ -32,6 +32,9 @@ const NOTE_LH = 24;
 const SIGNATURE_H = 52;
 const MAX_UPSCALE = 2;
 
+/** Shared geometry so other painters (SVG) line up with the canvas renderer. */
+export const LAYOUT = { CODE_PX, LINE_H, PAD_X, PAD_Y, RADIUS, NOTE_W, NOTE_GAP, NOTE_PX, NOTE_LH };
+
 const codeFont = (italic = false) => `${italic ? "italic " : ""}${CODE_PX}px ${FONTS.code}`;
 
 export function resolveLanguage(state) {
@@ -74,7 +77,7 @@ export function computeScene(ctx, state, model) {
   const codeW = Math.ceil(Math.max(280, ...lineWidths));
   const hasDiff = Object.values(state.marks).some((m) => m === "add" || m === "del");
   const signW = hasDiff ? 22 : 0;
-  const numW = state.lineNumbers ? Math.ceil(ctx.measureText(String(n)).width) + 24 : 0;
+  const numW = state.lineNumbers ? Math.ceil(ctx.measureText(String(state.startLine + n - 1)).width) + 24 : 0;
   const header = HEADER[state.frame];
   const cardW = PAD_X * 2 + signW + numW + codeW;
   const cardH = header + PAD_Y * 2 + n * LINE_H;
@@ -350,7 +353,7 @@ function paintLines(ctx, state, model, scene, theme, x, y) {
       ctx.font = codeFont();
       ctx.textAlign = "right";
       ctx.fillStyle = mark ? theme.muted : theme.lineNo;
-      ctx.fillText(String(i + 1), x0 + signW + numW - 18, mid);
+      ctx.fillText(String(state.startLine + i), x0 + signW + numW - 18, mid);
       ctx.textAlign = "left";
     }
     paintTokens(ctx, tokens, model.secrets[i] || [], x0 + signW + numW, mid, theme);
