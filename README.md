@@ -7,7 +7,7 @@
 Make beautiful, annotated images of code — and every image carries its own source.
 Drop an Unfold image back in and the code *unfolds*: editable, copyable, exactly as it was.
 
-**[Open Unfold →](https://YOUR-APP.vercel.app)** · [Use it from Claude Code / Cursor](#-let-your-ai-agent-make-them) · [CLI](#-cli)
+**[Open Unfold →](https://unfold-flame-mu.vercel.app)** · [Use it from Claude Code / Cursor](#-let-your-ai-agent-make-them) · [CLI](#-cli)
 
 <img src="docs/hero.svg" alt="Code image of rate-limit.ts: 16 lines of TypeScript with line 8 spotlit, line 10 marked removed, line 11 marked added, a handwritten margin note, and a redacted API key." width="860" />
 
@@ -67,7 +67,7 @@ Ask things like:
 ### Claude Code
 
 ```bash
-claude mcp add unfold --env UNFOLD_URL=https://YOUR-APP.vercel.app -- npx -y github:anuj452005/UnFold mcp
+claude mcp add unfold --env UNFOLD_URL=https://unfold-flame-mu.vercel.app -- npx -y github:anuj452005/UnFold mcp
 ```
 
 Optional: install the skill so Claude knows how to make *good* images (focus 1–3 lines, short notes, crop to <40 lines):
@@ -86,7 +86,7 @@ Add to `.cursor/mcp.json` (or your client's MCP config):
     "unfold": {
       "command": "npx",
       "args": ["-y", "github:anuj452005/UnFold", "mcp"],
-      "env": { "UNFOLD_URL": "https://YOUR-APP.vercel.app" }
+      "env": { "UNFOLD_URL": "https://unfold-flame-mu.vercel.app" }
     }
   }
 }

@@ -17,6 +17,6 @@
     "node": ">=20"
   },
   "unfold": {
-    "appUrl": ""
+    "appUrl": "https://unfold-flame-mu.vercel.app"
   }
 }
